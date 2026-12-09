@@ -1,0 +1,11 @@
+[package]
+name = "aoc"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+
+# keep line tables in release builds so profiling/panics stay useful
+[profile.release]
+debug = 1
