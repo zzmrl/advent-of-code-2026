@@ -3,40 +3,69 @@
 //! Example input (hand-copied from the puzzle, never committed):
 //! `inputs/2026/day02.example.txt`
 
-use std::collections::HashMap;
+fn idx(c: char) -> Option<usize> {
+    match c {
+        'r' => Some(0),
+        'o' => Some(1),
+        'y' => Some(2),
+        'g' => Some(3),
+        'b' => Some(4),
+        'v' => Some(5),
+        _ => None,
+    }
+}
 
-const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
+fn dist(from: usize, to: usize) -> u64 {
+    let d = ((to + 6 - from) % 6) as u64;
+    if d == 0 { 6 } else { d as u64 }
+}
 
 pub fn part1(input: &str) -> String {
-    let mut waypoints = WAYPOINTS.into_iter().cycle();
-    waypoints.next();
+    let mut pos = 0usize;
     let mut total = 0u64;
-    for color in input.chars().filter(|x| x.is_alphabetic()) {
-        let mut distance = 0u64;
-        while let Some(waypoint) = waypoints.next() {
-            distance += 1;
-            if waypoint == color {
-                break;
-            }
-        }
-        total += distance;
+    for c in input.chars() {
+        let Some(t) = idx(c) else { continue };
+        total += dist(pos, t);
+        pos = t;
     }
     total.to_string()
 }
 
 pub fn part2(input: &str) -> String {
-    let mut waypoints = WAYPOINTS.into_iter().cycle();
-    waypoints.next();
-    let mut color_counts = HashMap::new();
-    for color in input.chars().filter(|x| x.is_alphabetic()) {
-        color_counts
-            .entry(color)
-            .and_modify(|c| *c += 1)
-            .or_insert(1);
+    let mut counts = [0u32; 6];
+    let mut n = 0u32;
+    for c in input.chars() {
+        if let Some(i) = idx(c) {
+            counts[i] += 1;
+            n += 1;
+        }
     }
+
+    let mut pos = 0usize;
     let mut total = 0u64;
-    for (color, count) in color_counts.iter() {
-        todo!()
+    for _ in 0..n {
+        for back in 0..6 {
+            let cand = (pos + 6 - back) % 6;
+            if counts[cand] > 0 {
+                counts[cand] -= 1;
+                total += (6 - back) as u64;
+                pos = cand;
+                break;
+            }
+        }
     }
     total.to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_part2() {
+        assert_eq!(part2("rybryb"), "32");
+        assert_eq!(part2("vrvbvg"), "33");
+        assert_eq!(part2("groovyyoyo"), "55");
+        assert_eq!(part2("roygbvroygbvroygbv"), "103");
+    }
 }
